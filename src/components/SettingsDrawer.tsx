@@ -64,6 +64,14 @@ export function SettingsDrawer({ onClose, onOpenPaywall }: { onClose: () => void
             <Pressable onPress={() => void Linking.openURL("https://danijelbrecelj.com")}>
               <Text style={link}>danijelbrecelj.com</Text>
             </Pressable>
+            <Text style={body}>Find my piano performances and other apps here:</Text>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel="danijelbrecelj.com/support"
+              onPress={() => void Linking.openURL("https://danijelbrecelj.com/support")}
+            >
+              <Text style={link}>danijelbrecelj.com/support</Text>
+            </Pressable>
             <Pressable onPress={() => void Linking.openURL("https://danijelbrecelj.com/privacy")}>
               <Text style={link}>Privacy Policy</Text>
             </Pressable>
@@ -138,19 +146,6 @@ export function SettingsDrawer({ onClose, onOpenPaywall }: { onClose: () => void
                 <Text style={body}>Extra sounds and additional time signatures are a $2.99 one-time purchase.</Text>
               </Pressable>
             )}
-
-            <View style={{ gap: 8 }}>
-              <Text style={label}>From Danijel</Text>
-              <Pressable
-                accessibilityRole="link"
-                accessibilityLabel="Performances and website"
-                onPress={() => void Linking.openURL("https://danijelbrecelj.com")}
-                style={[card, { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }]}
-              >
-                <Text style={label}>Performances & website</Text>
-                <Text style={{ fontFamily: fonts.sansMed, color: colors.brass }}>›</Text>
-              </Pressable>
-            </View>
 
             <Pressable
               onPress={() => setAbout(true)}
