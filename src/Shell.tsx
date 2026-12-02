@@ -28,6 +28,7 @@ export function Shell() {
   const [tab, setTab] = useState<Tab>("metro");
   const [settings, setSettings] = useState(false);
   const [pending, setPending] = useState<LockRequest>(null);
+  const [paywallOpen, setPaywallOpen] = useState(false);
   const unlock = usePractice((s) => s.unlock);
   const setModeId = usePractice((s) => s.setModeId);
   const setSoundId = usePractice((s) => s.setSoundId);
@@ -157,15 +158,27 @@ export function Shell() {
         })}
       </View>
 
-      {settings ? <SettingsDrawer onClose={() => setSettings(false)} /> : null}
-      {pending ? (
+      {settings ? (
+        <SettingsDrawer
+          onClose={() => setSettings(false)}
+          onOpenPaywall={() => {
+            setSettings(false);
+            setPaywallOpen(true);
+          }}
+        />
+      ) : null}
+      {pending || paywallOpen ? (
         <Paywall
-          onClose={() => setPending(null)}
+          onClose={() => {
+            setPending(null);
+            setPaywallOpen(false);
+          }}
           onUnlock={() => {
             unlock();
-            if (pending.kind === "mode") setModeId(pending.id);
-            else setSoundId(pending.id);
+            if (pending?.kind === "mode") setModeId(pending.id);
+            else if (pending?.kind === "sound") setSoundId(pending.id);
             setPending(null);
+            setPaywallOpen(false);
           }}
         />
       ) : null}

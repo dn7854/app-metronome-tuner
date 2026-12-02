@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { Platform } from "react-native";
 import { AudioManager, AudioRecorder } from "react-native-audio-api";
-import { analyzePitch, stablePitch } from "./lib/pitch";
+import { analyzePitch, IOS_RMS_HOLD, IOS_RMS_OPEN, RMS_GATE, stablePitch } from "./lib/pitch";
 
 export type PitchStatus = "idle" | "requesting" | "denied" | "missing" | "listening";
 
@@ -28,9 +29,11 @@ function granted(status: unknown) {
 }
 
 async function openMic(): Promise<"ok" | "denied"> {
+  // "default" keeps iOS AGC on. "measurement" disables it and yields raw
+  // levels 10-20 dB quieter than Android, so a piano on iPad never clears the gate.
   AudioManager.setAudioSessionOptions({
     iosCategory: "playAndRecord",
-    iosMode: "measurement",
+    iosMode: "default",
     iosOptions: ["defaultToSpeaker", "allowBluetoothA2DP"],
   });
   await AudioManager.setAudioSessionActivity(true);
@@ -70,6 +73,7 @@ export function usePitch(enabled: boolean): PitchReading {
     const history: number[] = [];
     let misses = 0;
     let streak = 0;
+    let held = false;
     const rec = getRecorder();
 
     setReading({ status: "requesting", message: null, rms: 0, hz: null, liveHz: null });
@@ -80,8 +84,10 @@ export function usePitch(enabled: boolean): PitchReading {
       const next = takeFrame(stash, channel);
       stash = next.stash;
       if (!next.frame) return;
-      const rate = (buffer as { sampleRate?: number }).sampleRate ?? REQUESTED_RATE;
-      const frame = analyzePitch(next.frame, rate);
+      const rate = buffer.sampleRate || REQUESTED_RATE;
+      const minRms = Platform.OS === "ios" ? (held ? IOS_RMS_HOLD : IOS_RMS_OPEN) : RMS_GATE;
+      const frame = analyzePitch(next.frame, rate, minRms);
+      held = frame.tonal;
       if (frame.tonal && frame.frequency) {
         history.push(frame.frequency);
         if (history.length > 6) history.shift();

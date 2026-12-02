@@ -67,7 +67,15 @@
           "disableFFmpeg": true
         }
       ],
-      "./plugins/withAndroidReleaseFixes"
+      "./plugins/withAndroidReleaseFixes",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {

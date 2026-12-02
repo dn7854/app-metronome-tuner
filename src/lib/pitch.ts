@@ -80,13 +80,24 @@ function interpLag(i: number) {
   return i + delta;
 }
 
+/** Minimum RMS to accept a frame as possibly tonal. Android stays at this value. */
+export const RMS_GATE = 0.008;
+/** iOS open threshold: 12 dB below RMS_GATE, for measurement-quiet / iPad mics. */
+export const IOS_RMS_OPEN = 0.002;
+/** iOS hold threshold: lets a detected note decay a little without dropping. */
+export const IOS_RMS_HOLD = 0.0012;
+
 /**
  * Autocorrelation pitch with a noise / speech gate.
  * A single clean musical tone passes. Noise, consonants, and
  * inharmonic junk fail `tonal`. Sustained-speech rejection is
  * `stablePitch` over several frames.
  */
-export function analyzePitch(samples: Float32Array<ArrayBufferLike>, sampleRate: number): PitchFrame {
+export function analyzePitch(
+  samples: Float32Array<ArrayBufferLike>,
+  sampleRate: number,
+  minRms = RMS_GATE,
+): PitchFrame {
   const len = Math.min(SIGNAL, samples.length);
   let sum = 0;
   let mean = 0;
@@ -138,7 +149,7 @@ export function analyzePitch(samples: Float32Array<ArrayBufferLike>, sampleRate:
     harmonicity: 0,
     tonal: false,
   };
-  if (rms < 0.008 || re[0] <= 1e-8) return empty;
+  if (rms < minRms || re[0] <= 1e-8) return empty;
 
   const minLag = Math.max(2, Math.floor(sampleRate / 4200));
   const maxLag = Math.min(len - 2, Math.floor(sampleRate / 40));
@@ -182,7 +193,7 @@ export function analyzePitch(samples: Float32Array<ArrayBufferLike>, sampleRate:
     clarity >= 0.45 &&
     flatness <= 0.42 &&
     harmonicity >= 0.18 &&
-    rms >= 0.008;
+    rms >= minRms;
 
   return { rms, frequency, clarity, flatness, harmonicity, tonal };
 }

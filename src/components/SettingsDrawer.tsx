@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePractice } from "../store";
 import { colors, fonts } from "../theme";
 
-export function SettingsDrawer({ onClose }: { onClose: () => void }) {
+export function SettingsDrawer({ onClose, onOpenPaywall }: { onClose: () => void; onOpenPaywall: () => void }) {
   const insets = useSafeAreaInsets();
   const volume = usePractice((s) => s.volume);
   const setVolume = usePractice((s) => s.setVolume);
@@ -116,13 +116,40 @@ export function SettingsDrawer({ onClose }: { onClose: () => void }) {
               </Text>
             </Pressable>
 
-            <View style={card}>
-              <Text style={label}>Premium kit</Text>
-              <Text style={body}>
-                {premium
-                  ? "Unlocked on this device. Extra sounds and time signatures are open."
-                  : "Extra sounds and additional time signatures are a $2.99 one-time purchase."}
-              </Text>
+            {premium ? (
+              <View style={card} accessibilityLabel="Premium kit unlocked">
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text style={label}>Premium kit</Text>
+                  <Text style={{ fontFamily: fonts.sansMed, color: colors.brass }}>Unlocked</Text>
+                </View>
+                <Text style={body}>Unlocked on this device. Extra sounds and time signatures are open.</Text>
+              </View>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Unlock Premium kit, $2.99"
+                onPress={onOpenPaywall}
+                style={card}
+              >
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+                  <Text style={label}>Premium kit</Text>
+                  <Text style={{ fontFamily: fonts.sansMed, color: colors.brass }}>Unlock $2.99 ›</Text>
+                </View>
+                <Text style={body}>Extra sounds and additional time signatures are a $2.99 one-time purchase.</Text>
+              </Pressable>
+            )}
+
+            <View style={{ gap: 8 }}>
+              <Text style={label}>From Danijel</Text>
+              <Pressable
+                accessibilityRole="link"
+                accessibilityLabel="Performances and website"
+                onPress={() => void Linking.openURL("https://danijelbrecelj.com")}
+                style={[card, { flexDirection: "row", justifyContent: "space-between", alignItems: "center" }]}
+              >
+                <Text style={label}>Performances & website</Text>
+                <Text style={{ fontFamily: fonts.sansMed, color: colors.brass }}>›</Text>
+              </Pressable>
             </View>
 
             <Pressable
